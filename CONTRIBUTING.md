@@ -117,8 +117,10 @@ Keep unrelated changes in separate commits.
 
 Releases follow Semantic Versioning and are automated with Release Please.
 Use `fix:` for a patch release, `feat:` for a minor release, and append `!`
-or a `BREAKING CHANGE:` footer for a major release. Documentation, CI, and
-chore-only commits do not normally trigger a version bump. Release Please
+or a `BREAKING CHANGE:` footer for a major release. `chore:` commits, such
+as `chore(deps):` dev-dependency bumps, appear in the changelog under
+"Miscellaneous Chores" and trigger a patch release. Documentation, CI, and
+build-only commits do not normally trigger a version bump. Release Please
 maintains a release pull request; merging it creates the GitHub release and
 publishes versioned and `latest` Docker images.
 

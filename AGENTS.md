@@ -31,7 +31,7 @@ Tests use the standard-library `unittest` runner: `python -m unittest discover -
 
 ## Commit & Pull Request Guidelines
 
-Use short, imperative Conventional Commit subjects and keep each commit scoped. Release Please derives Semantic Versioning increments from these subjects: `fix:` produces a patch release, `feat:` produces a minor release, and a `!` suffix or `BREAKING CHANGE:` footer produces a major release. Prefixes such as `docs:`, `ci:`, and `chore:` do not normally trigger a release. Use scopes such as `ci(docker):` and `build(python):` where helpful.
+Use short, imperative Conventional Commit subjects and keep each commit scoped. Release Please derives Semantic Versioning increments from these subjects: `fix:` produces a patch release, `feat:` produces a minor release, and a `!` suffix or `BREAKING CHANGE:` footer produces a major release. `chore:` commits (including `chore(deps):` dev-dependency bumps) are listed under "Miscellaneous Chores" and produce a patch release. Prefixes such as `docs:`, `ci:`, and `build:` do not normally trigger a release. Use scopes such as `ci(docker):` and `build(python):` where helpful.
 
 Release Please owns version updates through its release pull request. Avoid manually editing the version in `pyproject.toml`, `.release-please-manifest.json`, release tags, or generated changelog entries except when bootstrapping Release Please for the first time.
 

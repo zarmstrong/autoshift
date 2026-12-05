@@ -81,7 +81,9 @@ releases. Conventional Commit prefixes determine the next version:
 - `feat:` creates a minor release, such as `1.1.0` to `1.2.0`.
 - `feat!:` or a `BREAKING CHANGE:` footer creates a major release, such as
   `1.1.0` to `2.0.0`.
-- Documentation, CI, and chore-only changes do not normally create a release.
+- `chore:` changes, such as `chore(deps):` dev-dependency bumps, are listed
+  under "Miscellaneous Chores" and create a patch release.
+- Documentation, CI, and build-only changes do not normally create a release.
 
 Release Please maintains a release pull request on `master`. Merging that pull
 request creates the corresponding `vX.Y.Z` GitHub release and publishes Docker
