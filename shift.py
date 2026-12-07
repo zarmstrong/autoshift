@@ -61,6 +61,16 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 )
+# SHiFT's load balancer also returns 403 Forbidden for GET /home (the login page)
+# unless the Accept header asks for HTML; the python-requests default is "*/*".
+BROWSER_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": (
+        "text/html,application/xhtml+xml,application/xml;q=0.9,"
+        "image/avif,image/webp,image/apng,*/*;q=0.8"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 def json_headers(token):
@@ -187,7 +197,7 @@ class ShiftClient:
         from os import path
 
         self.client = requests.session()
-        self.client.headers["User-Agent"] = USER_AGENT
+        self.client.headers.update(BROWSER_HEADERS)
         self.last_status = Status.NONE
         # profile-aware cookie path
         self.cookie_file = data_path(".cookies.save")
@@ -309,9 +319,15 @@ class ShiftClient:
     def __login(self, user, pw):
         """Login with user/pw"""
         the_url = f"{base_url}/home"
-        _, token = self.__get_token(the_url)
+        status_code, token = self.__get_token(the_url)
         if not token:
             _L.debug("No CSRF token received during login flow.")
+            if status_code != 200:
+                _L.error(
+                    f"SHiFT answered the login page with HTTP {status_code}, so "
+                    "the login could not be attempted. This is not a credentials "
+                    "problem; SHiFT may be blocking or rejecting the request."
+                )
             return None
 
         # Debug: token present
