@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.3](https://github.com/zarmstrong/autoshift/compare/v2.1.2...v2.1.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **shift:** send a browser Accept header so SHiFT serves the login page ([#46](https://github.com/zarmstrong/autoshift/issues/46)) ([bcc395a](https://github.com/zarmstrong/autoshift/commit/bcc395a18e3e9bb78d078f9f6829cfe586c98086))
+
 ## [2.1.2](https://github.com/zarmstrong/autoshift/compare/v2.1.1...v2.1.2) (2026-12-05)
 
 

@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "autoshift"
-version = "2.1.2"
+version = "2.1.3"
 description = "AutoSHIFt: Automatically redeem Gearbox SHIFt Codes"
 authors = [
     "zarmstrong <git@traffid.com>",
