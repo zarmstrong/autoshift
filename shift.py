@@ -89,6 +89,29 @@ def is_login_page(r: Response) -> bool:
     return url.path.rstrip("/") == "/home" and "redirect_to=" in url.query
 
 
+def is_rewards_page(r: Response) -> bool:
+    """Return True if SHiFT redirected a code lookup to the rewards page.
+
+    SHiFT answers a burst of code lookups (about 15 in a row) this way instead
+    of with HTTP 429: every further lookup lands on /rewards until it cools down.
+    """
+    from urllib.parse import urlparse
+
+    return urlparse(r.url).path.rstrip("/") == "/rewards"
+
+
+# Longest response excerpt quoted in a log line or an UNKNOWN status.
+MAX_LOGGED_TEXT = 300
+
+
+def excerpt(text: str, limit: int = MAX_LOGGED_TEXT) -> str:
+    """Shorten a response body for logging (whole HTML pages flood the log)."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return f"{text[:limit]}... ({len(text)} characters)"
+
+
 # filthy enum hack with auto convert
 class Status(Enum):
     NONE = "Something unexpected happened.."
@@ -292,7 +315,7 @@ class ShiftClient:
             else:
                 # unknown
                 # _L.error(form_data)
-                status = Status.UNKNOWN(str(form_data))
+                status = Status.UNKNOWN(excerpt(str(form_data)))
         else:
             # the key is valid and all.
             status = self.__redeem_form(cast(dict[str, str], form_data))
@@ -386,6 +409,10 @@ class ShiftClient:
             _L.debug("Redirected to the SHiFT sign-in page; session is not valid")
             return False, LOGIN_REQUIRED, "Login required"
 
+        if is_rewards_page(r):
+            _L.debug("SHiFT redirected the code lookup to /rewards: too many requests")
+            return False, 429, "Too many requests"
+
         if r.status_code != 200:
             _L.debug(f"Did not return code 200: {r.status_code}")
             return False, r.status_code, r.reason
@@ -393,7 +420,8 @@ class ShiftClient:
         soup = BSoup(r.text, "html.parser")
         if not soup.find("form", class_="new_archway_code_redemption"):
             _L.debug(
-                f"Could not find the form with class 'new_archway_code_redemption': {r.text.strip()}"
+                "Could not find the form with class 'new_archway_code_redemption': "
+                f"{excerpt(r.text)}"
             )
             return False, r.status_code, r.text.strip()
 
