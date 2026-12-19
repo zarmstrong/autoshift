@@ -102,6 +102,39 @@ class LookupStatusMappingTest(unittest.TestCase):
     def test_expired_code_is_expired(self):
         self.assertEqual(self.lookup(200, EXPIRED_TEXT), shift.Status.EXPIRED)
 
+    def test_unrecognised_answer_is_shortened(self):
+        page = "<div>" + "x" * 5000 + "</div>"
+        status = self.lookup(200, page)
+        self.assertEqual(status, shift.Status.UNKNOWN)
+        self.assertLess(len(status.msg), 400)
+        self.assertIn("5011 characters", status.msg)
+
+
+class ThrottledLookupTest(unittest.TestCase):
+    """SHiFT answers a burst of lookups by redirecting them to /rewards."""
+
+    REWARDS_PAGE = '<div class="min-height-container"><h1>My Rewards</h1></div>'
+
+    def test_rewards_redirect_is_a_slowdown(self):
+        client = make_client()
+        client.client.get = mock.Mock(
+            side_effect=[
+                response(f"{BASE}/code_redemptions/new", NEW_PAGE),
+                # requests followed the redirect: the final URL is /rewards
+                response(f"{BASE}/rewards", self.REWARDS_PAGE),
+            ]
+        )
+        status = client.redeem("X", "Borderlands 4", "steam")
+        self.assertEqual(status, shift.Status.SLOWDOWN)
+        self.assertEqual(client.last_status, shift.Status.SLOWDOWN)
+
+    def test_rewards_page_detection(self):
+        self.assertTrue(shift.is_rewards_page(response(f"{BASE}/rewards")))
+        self.assertTrue(shift.is_rewards_page(response(f"{BASE}/rewards/")))
+        self.assertFalse(
+            shift.is_rewards_page(response(f"{BASE}/entitlement_offer_codes?code=X"))
+        )
+
 
 class MarkRedeemedTest(unittest.TestCase):
     """auto.redeem must only mark a key as done for final answers about the code."""

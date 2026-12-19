@@ -117,6 +117,15 @@ def notify_trylater(message: str, game: str, platform: str):
     _L.info("Sent TRYLATER notification.")
 
 
+# SHiFT starts refusing code lookups after a burst of about 15 (it refused the
+# 15th or 16th in a row in Dec 2026 logs), so pause after this many lookups, and
+# wait this long (seconds) whenever it refuses one.
+LOOKUPS_PER_PAUSE = 12
+SLOWDOWN_PAUSE = 60
+# Give up on the run when SHiFT still refuses the same key after this many pauses.
+MAX_SLOWDOWN_RETRIES = 5
+
+
 def redeem(key: "Key"):
     import query
     from shift import Status
@@ -427,6 +436,11 @@ def main(args):
 
         _L.info("Trying to redeem now.")
 
+        # SHiFT throttles code lookups per account, so count them across all
+        # games and platforms of this run.
+        lookups = 0  # lookups since the last pause
+        slowdowns = 0  # consecutive throttled answers for the current key
+
         # now redeem
         for game in all_keys.keys():
             for platform in all_keys[game].keys():
@@ -439,14 +453,14 @@ def main(args):
                 while num < len(t_keys):
                     key = t_keys[num]
 
-                    if (
-                        num and not (num % 15)
-                    ) or client.last_status == Status.SLOWDOWN:
-                        if client.last_status == Status.SLOWDOWN:
-                            _L.info("Slowing down a bit..")
-                        else:
-                            _L.info("Trying to prevent a 'too many requests'-block.")
-                        sleep(60)
+                    if client.last_status == Status.SLOWDOWN:
+                        _L.info("SHiFT refused the last request; waiting to retry.")
+                        sleep(SLOWDOWN_PAUSE)
+                        lookups = 0
+                    elif lookups >= LOOKUPS_PER_PAUSE:
+                        _L.info("Trying to prevent a 'too many requests'-block.")
+                        sleep(SLOWDOWN_PAUSE)
+                        lookups = 0
 
                     _L.info(f"Key #{num+1}/{len(t_keys)} for {game} on {platform}")
                     num_g_keys = 0  # number of golden keys in this code
@@ -473,6 +487,17 @@ def main(args):
                             continue
 
                     redeemed = redeem(key)
+                    lookups += 1
+                    if client.last_status == Status.SLOWDOWN:
+                        slowdowns += 1
+                        if slowdowns > MAX_SLOWDOWN_RETRIES:
+                            _L.error(
+                                "Stopping this run: SHiFT kept refusing requests "
+                                f"after {MAX_SLOWDOWN_RETRIES} pauses."
+                            )
+                            return
+                    else:
+                        slowdowns = 0
                     if client.last_status == Status.LOGGEDOUT:
                         # every further request would hit the sign-in page too
                         _L.error("Stopping this run: not logged in to SHiFT.")

@@ -43,7 +43,7 @@ To see which games and platforms are supported use the `auto.py --help` command.
 *This tool doesn't save your login data anywhere on your machine!*
 After your first login your login-cookie (a string of seemingly random characters) is saved to the `data` folder and reused every time you use `autoshift` after that.
 
-`autoshift` tries to prevent being blocked when it redeems too many keys at once.
+`autoshift` tries to prevent being blocked when it redeems too many keys at once. SHiFT only accepts a burst of about 15 code lookups before it starts redirecting them to the rewards page, so `autoshift` pauses for a minute after every 12 lookups. When SHiFT refuses a lookup anyway, `autoshift` waits a minute and retries the same code, up to 5 times; if SHiFT still refuses it after that, the run stops and the remaining codes are tried on the next run.
 
 You can choose to only redeem mods/skins etc, only golden keys or both. There is also a limit parameter so you don't waste your keys (there is a limit on how many bl2 keys your account can hold for example).
 
