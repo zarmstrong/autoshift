@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.4](https://github.com/zarmstrong/autoshift/compare/v2.1.3...v2.1.4) (2026-12-19)
+
+
+### Bug Fixes
+
+* **shift:** treat SHiFT's redirect to /rewards as too many requests ([#48](https://github.com/zarmstrong/autoshift/issues/48)) ([016b6a1](https://github.com/zarmstrong/autoshift/commit/016b6a1b755f9cf9bf4d72d946cdd0eb9ed5cf44))
+
 ## [2.1.3](https://github.com/zarmstrong/autoshift/compare/v2.1.2...v2.1.3) (2026-12-07)
 
 
