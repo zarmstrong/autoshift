@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.5](https://github.com/zarmstrong/autoshift/compare/v2.1.4...v2.1.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump apprise to 2.4.0 and APScheduler to 3.11.4 ([#50](https://github.com/zarmstrong/autoshift/issues/50)) ([5d5cf39](https://github.com/zarmstrong/autoshift/commit/5d5cf39ad7606769ccdc94f017bc42d17200155d))
+
 ## [2.1.4](https://github.com/zarmstrong/autoshift/compare/v2.1.3...v2.1.4) (2026-12-19)
 
 
